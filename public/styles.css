@@ -514,6 +514,28 @@ th {
   max-width: 680px;
 }
 
+.password-form {
+  display: grid;
+  gap: 10px;
+  max-width: 520px;
+}
+
+.password-form label {
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.password-form input {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: #ffffff;
+}
+
 @media (max-width: 860px) {
   .stats-grid,
   .results-grid,

@@ -75,6 +75,7 @@ Desde `/admin` se puede:
 - Activar la votación.
 - Cerrar la votación.
 - Reiniciar todos los votos escribiendo `BORRAR` y confirmando la acción.
+- Cambiar la contraseña del administrador.
 - Cerrar sesión.
 
 Los resultados no se muestran en la página pública.

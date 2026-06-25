@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Database = require('better-sqlite3');
 const config = require('./config');
+const { hashPassword } = require('./utils/security');
 
 const POLL = {
   title: 'Votación sobre pirotecnia cero en Nogoyá',
@@ -47,6 +48,14 @@ function initializeDatabase() {
       FOREIGN KEY (option_id) REFERENCES options(id) ON DELETE RESTRICT
     );
 
+    CREATE TABLE IF NOT EXISTS admin_credentials (
+      id INTEGER PRIMARY KEY,
+      username TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
     CREATE INDEX IF NOT EXISTS idx_votes_option_id ON votes(option_id);
     CREATE INDEX IF NOT EXISTS idx_votes_created_at ON votes(created_at);
     CREATE UNIQUE INDEX IF NOT EXISTS idx_votes_one_device ON votes(ip_hash, user_agent_hash);
@@ -79,6 +88,22 @@ function initializeDatabase() {
         insertOption.run(option);
       }
     }
+
+    db.prepare(`
+      INSERT OR IGNORE INTO admin_credentials (id, username, password_hash, created_at, updated_at)
+      VALUES (1, @username, @passwordHash, @createdAt, @updatedAt)
+    `).run({
+      username: config.adminUser,
+      passwordHash: hashPassword(config.adminPassword),
+      createdAt: timestamp,
+      updatedAt: timestamp
+    });
+
+    db.prepare(`
+      UPDATE admin_credentials
+      SET username = ?, updated_at = ?
+      WHERE id = 1 AND username != ?
+    `).run(config.adminUser, timestamp, config.adminUser);
   });
 
   seed();
@@ -186,7 +211,34 @@ function resetVotes() {
   reset();
 }
 
+function getAdminCredential() {
+  const existing = db.prepare('SELECT * FROM admin_credentials WHERE id = 1').get();
+  if (existing) return existing;
+
+  const timestamp = now();
+  db.prepare(`
+    INSERT INTO admin_credentials (id, username, password_hash, created_at, updated_at)
+    VALUES (1, @username, @passwordHash, @createdAt, @updatedAt)
+  `).run({
+    username: config.adminUser,
+    passwordHash: hashPassword(config.adminPassword),
+    createdAt: timestamp,
+    updatedAt: timestamp
+  });
+
+  return db.prepare('SELECT * FROM admin_credentials WHERE id = 1').get();
+}
+
+function updateAdminPassword(password) {
+  db.prepare(`
+    UPDATE admin_credentials
+    SET password_hash = ?, updated_at = ?
+    WHERE id = 1
+  `).run(hashPassword(password), now());
+}
+
 module.exports = {
+  getAdminCredential,
   getSettings,
   getOptions,
   getOptionById,
@@ -194,5 +246,6 @@ module.exports = {
   createVote,
   getResults,
   setVotingActive,
-  resetVotes
+  resetVotes,
+  updateAdminPassword
 };
