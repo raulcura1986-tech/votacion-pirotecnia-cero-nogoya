@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: votacion-pirotecnia-cero-nogoya
+    runtime: node
+    plan: starter
+    region: oregon
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /votar
+    autoDeployTrigger: commit
+    disk:
+      name: votos-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: VOTE_HASH_SALT
+        generateValue: true
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DB_PATH
+        value: /opt/render/project/src/data/votacion.sqlite

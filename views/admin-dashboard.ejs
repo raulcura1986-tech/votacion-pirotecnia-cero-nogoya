@@ -1,0 +1,131 @@
+<%- include('partials/head', { title: 'Resultados - Panel administrador' }) %>
+<body class="admin-page">
+  <header class="admin-topbar">
+    <div class="container admin-topbar-inner">
+      <div>
+        <p class="eyebrow">Panel privado</p>
+        <h1>Resultados</h1>
+      </div>
+      <form method="post" action="/admin/logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="button topbar-button" type="submit">
+          <i data-lucide="log-out" aria-hidden="true"></i>
+          <span>Cerrar sesión</span>
+        </button>
+      </form>
+    </div>
+  </header>
+
+  <main class="container admin-layout">
+    <% if (notice) { %>
+      <div class="alert success" role="status"><%= notice %></div>
+    <% } %>
+
+    <section class="status-band" aria-label="Estado de la votación">
+      <div>
+        <p class="eyebrow">Estado</p>
+        <% if (Number(settings.is_active) === 1) { %>
+          <span class="status-pill active">Activa</span>
+        <% } else { %>
+          <span class="status-pill closed">Cerrada</span>
+        <% } %>
+      </div>
+      <div class="admin-share">
+        <label for="adminPublicUrl">Enlace público</label>
+        <input id="adminPublicUrl" type="text" value="<%= publicUrl %>" readonly>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Totales de votos">
+      <article class="stat-card total">
+        <span>Total general</span>
+        <strong><%= results.total %></strong>
+      </article>
+      <% results.rows.forEach((row) => { %>
+        <article class="stat-card">
+          <span><%= row.text %></span>
+          <strong><%= row.count %></strong>
+          <small><%= row.percentage %>%</small>
+        </article>
+      <% }) %>
+    </section>
+
+    <section class="results-grid">
+      <div class="chart-panel" aria-labelledby="chart-title">
+        <h2 id="chart-title">Gráfico de porcentajes</h2>
+        <div class="chart-frame">
+          <canvas id="resultsChart" aria-label="Gráfico tipo torta con resultados" role="img"></canvas>
+        </div>
+      </div>
+
+      <div class="table-panel" aria-labelledby="table-title">
+        <h2 id="table-title">Tabla de resultados</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Opción</th>
+                <th>Cantidad de votos</th>
+                <th>Porcentaje</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% results.rows.forEach((row) => { %>
+                <tr>
+                  <td><%= row.text %></td>
+                  <td><%= row.count %></td>
+                  <td><%= row.percentage %>%</td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-actions" aria-labelledby="actions-title">
+      <h2 id="actions-title">Administración</h2>
+      <div class="action-row">
+        <form method="post" action="/admin/status">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="button success-button" type="submit" name="action" value="activate" <%= Number(settings.is_active) === 1 ? 'disabled' : '' %>>
+            <i data-lucide="play" aria-hidden="true"></i>
+            <span>Activar votación</span>
+          </button>
+        </form>
+
+        <form method="post" action="/admin/status">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="button warning-button" type="submit" name="action" value="close" <%= Number(settings.is_active) !== 1 ? 'disabled' : '' %>>
+            <i data-lucide="pause" aria-hidden="true"></i>
+            <span>Cerrar votación</span>
+          </button>
+        </form>
+      </div>
+
+      <form class="reset-form" method="post" action="/admin/reset" data-confirm-reset>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label for="confirmReset">Escribí BORRAR para reiniciar todos los votos</label>
+        <div class="reset-row">
+          <input id="confirmReset" type="text" name="confirm_reset" placeholder="BORRAR" autocomplete="off" required>
+          <button class="button danger-button" type="submit">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            <span>Reiniciar votos</span>
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    window.ADMIN_RESULTS = <%- JSON.stringify({
+      labels: results.rows.map((row) => row.text),
+      values: results.rows.map((row) => row.count),
+      percentages: results.rows.map((row) => row.percentage)
+    }) %>;
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

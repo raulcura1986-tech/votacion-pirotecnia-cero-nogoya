@@ -1,0 +1,78 @@
+<%- include('partials/head', { title: settings.title }) %>
+<body class="vote-page">
+  <header class="site-header">
+    <div class="container header-bar">
+      <a class="brand" href="/votar">Nogoyá</a>
+      <a class="admin-link" href="/admin">Panel administrador</a>
+    </div>
+  </header>
+
+  <main class="vote-shell">
+    <section class="vote-panel" aria-labelledby="poll-title">
+      <p class="eyebrow">Votación online anónima</p>
+      <h1 id="poll-title"><%= settings.title %></h1>
+      <h2><%= settings.question %></h2>
+      <p class="description"><%= settings.description %></p>
+
+      <% if (closed) { %>
+        <div class="alert warning" role="status">La votación ya finalizó.</div>
+      <% } else { %>
+        <% if (success) { %>
+          <div class="alert success" role="status">Gracias, tu voto fue registrado correctamente.</div>
+        <% } %>
+
+        <% if (repeated) { %>
+          <div class="alert warning" role="status">Ya registraste tu voto desde este dispositivo.</div>
+        <% } %>
+
+        <% if (optionError) { %>
+          <div class="alert danger" role="alert">Elegí una opción válida antes de votar.</div>
+        <% } %>
+
+        <div id="localVotedAlert" class="alert warning is-hidden" role="status">Ya registraste tu voto desde este dispositivo.</div>
+
+        <% if (!success && !repeated) { %>
+          <form class="vote-form" method="post" action="/votar" id="voteForm">
+            <input type="hidden" name="client_voted" id="clientVoted" value="0">
+            <div class="options-list" role="radiogroup" aria-label="Opciones de voto">
+              <% options.forEach((option) => { %>
+                <label class="vote-option">
+                  <input type="radio" name="option_id" value="<%= option.id %>" required>
+                  <span class="radio-control" aria-hidden="true"></span>
+                  <span class="option-text"><%= option.text %></span>
+                </label>
+              <% }) %>
+            </div>
+            <button class="button primary full" type="submit">
+              <i data-lucide="check-circle" aria-hidden="true"></i>
+              <span>Votar</span>
+            </button>
+          </form>
+        <% } %>
+      <% } %>
+
+      <div class="share-box" aria-labelledby="share-title">
+        <h3 id="share-title">Enlace público para compartir</h3>
+        <div class="share-link-row">
+          <input type="text" value="<%= shareUrl %>" readonly aria-label="Enlace público de votación" id="shareUrl">
+          <button class="button secondary icon-button" type="button" id="copyLinkButton" title="Copiar enlace">
+            <i data-lucide="copy" aria-hidden="true"></i>
+            <span>Copiar</span>
+          </button>
+        </div>
+        <div class="share-actions">
+          <a class="button whatsapp" href="<%= whatsappUrl %>" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="button facebook" href="<%= facebookUrl %>" target="_blank" rel="noopener">Facebook</a>
+        </div>
+        <p class="share-text"><%= shareText %></p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.VOTE_PAGE = <%- JSON.stringify({ success, repeated, storageKey }) %>;
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
